@@ -36,6 +36,26 @@
     "statut_auto": "ouverte"
   },
   {
+    "id": "b3a63eeffa27",
+    "type": "veille",
+    "nom": "LSE PhD Studentships for International Students",
+    "lien": "https://www.scholars4dev.com/lse-phd-studentships/",
+    "source": "www.scholars4dev.com",
+    "pays": "Royaume-Uni",
+    "niveau": "Doctorat",
+    "domaine": "Tous domaines",
+    "score": 1,
+    "eligibilite_maroc": "Probable",
+    "ouverture": "2026-12-13",
+    "cloture": "2027-01-13",
+    "verifie": false,
+    "notes": "Date limite détectée automatiquement, à vérifier",
+    "extrait": "2027-28 LSE PhD Studentships are open to UK and international students of all nationalities. The studentships cover full fees and an annual stipend for four years of PhD study in any discipline at the London School of Economics and Political Science in the UK. Deadline: 13 January 2027 for most prog",
+    "detecte_le": "2026-12-13",
+    "vu_le": "2026-12-13",
+    "statut_auto": "ouverte"
+  },
+  {
     "nom": "Erasmus Mundus EMABG (Animal Biodiversity and Genomics)",
     "organisme": "Consortium BOKU, NMBU, SLU, Göttingen, AgroParisTech, Wageningen",
     "pays": "Europe",
@@ -395,6 +415,26 @@
     "id": "r-f059a9eb152d",
     "score": 3,
     "eligibilite_maroc": "Probable",
+    "statut_auto": "inconnu"
+  },
+  {
+    "id": "350381e70e11",
+    "type": "veille",
+    "nom": "UNESCO-Equatorial Guinea Fellowship Programme 2027 for Young Women Scientists in Africa: Receive a $25,000 Research Grant to Advance Your Scientific Career",
+    "lien": "https://opportunitiesforyouth.org/2026/12/12/unesco-equatorial-guinea-fellowship-programme-2027-for-young-women-scientists-in-africa-receive-a-25000-research-grant-to-advance-your-scientific-career/",
+    "source": "opportunitiesforyouth.org",
+    "pays": "",
+    "niveau": "Non précisé",
+    "domaine": "Agriculture / sciences de la vie",
+    "score": 1,
+    "eligibilite_maroc": "Probable",
+    "ouverture": "",
+    "cloture": "",
+    "verifie": false,
+    "notes": "Date limite non détectée, à compléter",
+    "extrait": "Applications are now open for the 2027 UNESCO-Equatorial Guinea Fellowship Programme for Young Women Scientists in Africa, an initiative designed to support outstanding African women researchers working in the life sciences. Through this programme, UNESCO and the Republic of Equatorial Guinea aim to",
+    "detecte_le": "2026-12-13",
+    "vu_le": "2026-12-13",
     "statut_auto": "inconnu"
   }
 ]
