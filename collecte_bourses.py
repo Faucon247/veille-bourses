@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 GARDER_APRES_CLOTURE = 30   # jours de conservation après la date limite
 GARDER_SANS_DATE = 90       # jours de conservation d'une entrée sans date limite
+TAILLE_MAX = 5_000_000      # octets lus au plus par flux
 
 # Mots qui signalent un financement.
 FINANCEMENT = re.compile(
@@ -215,8 +216,13 @@ def analyser_flux(contenu, source, aujourdhui):
 
 def telecharger(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (veille-bourses)"})
+    if urlparse(url).scheme != "https":
+        raise ValueError("seuls les flux https sont acceptés")
     with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read()
+        contenu = r.read(TAILLE_MAX + 1)
+    if len(contenu) > TAILLE_MAX:
+        raise ValueError("flux trop volumineux")
+    return contenu
 
 # --- Fusion -------------------------------------------------------------------
 
