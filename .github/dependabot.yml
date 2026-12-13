@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Met à jour les actions GitHub épinglées dans les workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Sécurité"
