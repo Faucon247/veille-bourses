@@ -1,4 +1,4 @@
 # Une URL de flux RSS/Atom par ligne. Les lignes commençant par # sont ignorées.
 # Exemple : flux Google Alerts (Livraison : "Flux RSS") ou un site WordPress en /feed/
 # https://www.google.com/alerts/feeds/XXXXXXXX/YYYYYYYY
-https://www.google.com/alerts/feeds/10537987145912938093/14895256399432605011
+https://www.google.com/alerts/feeds/10537987145912938093/11119501252814354061
