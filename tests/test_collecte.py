@@ -92,6 +92,20 @@ class Fusion(unittest.TestCase):
         self.assertEqual((b["ouverture"], b["cloture"], b["verifie"]), ("2027-09-01", "2027-10-26", False))
 
 
+    def test_recurrente_biennale(self):
+        rec = [{"nom": "Y", "lien": "https://y.org", "ouverture": "2026-02-01", "cloture": "2026-05-10",
+                "verifie": True, "domaine": "Production animale", "tous_les_n_ans": 2}]
+        b = cb.recurrentes(rec, AUJ)[0]
+        self.assertEqual((b["ouverture"], b["cloture"], b["score"]), ("2028-02-01", "2028-05-10", 3))
+
+    def test_recurrentes_json_valide(self):
+        data = json.loads((Path(__file__).resolve().parent.parent / "recurrentes.json").read_text(encoding="utf-8"))
+        for r in data:
+            self.assertTrue(r["nom"] and r["lien"].startswith("https://"), r)
+            for k in ("ouverture", "cloture"):
+                if r.get(k): date.fromisoformat(r[k])
+
+
 class Programme(unittest.TestCase):
     def test_main_hors_ligne(self):
         racine = Path(__file__).resolve().parent.parent

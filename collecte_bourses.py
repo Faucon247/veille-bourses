@@ -260,10 +260,11 @@ def recurrentes(liste, aujourdhui):
         b = dict(r, type="recurrente", id="r-" + ident(r["lien"] + r["nom"]),
                  score=3 if "animal" in r.get("domaine", "").lower() else 1,
                  eligibilite_maroc=r.get("eligibilite_maroc", "Probable"))
-        decale = False
+        decale, pas = False, int(r.get("tous_les_n_ans", 1))
         while b.get("cloture") and date.fromisoformat(b["cloture"]) < aujourdhui:
-            b["cloture"] = decaler_un_an(b["cloture"])
-            if b.get("ouverture"): b["ouverture"] = decaler_un_an(b["ouverture"])
+            for _ in range(pas):
+                b["cloture"] = decaler_un_an(b["cloture"])
+                if b.get("ouverture"): b["ouverture"] = decaler_un_an(b["ouverture"])
             decale = True
         if decale:
             b["verifie"] = False
