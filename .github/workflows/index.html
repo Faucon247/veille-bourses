@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Suivi des bourses</title>
+<meta name="claude:search" content="Tableau de bord de suivi des bourses d’études avec diagramme de Gantt. On ajoute les bourses, leurs dates d’ouverture et de clôture et leur statut, puis on importe le fichier JSON produit par le script de collecte RSS. Les dates non vérifiées sont en pointillés.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#F2F5F3;--sf:#FFFFFF;--ink:#17261F;--mut:#5E6D66;--ln:#D3DCD7;--ac:#2F6B4F;--today:#C2410C;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101814;--sf:#18231D;--ink:#E6EEE9;--mut:#93A39A;--ln:#2B3A32;--ac:#5FB38A;--today:#FB923C}}
+:root[data-theme="dark"]{--bg:#101814;--sf:#18231D;--ink:#E6EEE9;--mut:#93A39A;--ln:#2B3A32;--ac:#5FB38A;--today:#FB923C}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
+.mut{color:var(--mut);font-size:13px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px}
+.scroll{overflow-x:auto}.in{min-width:720px}
+.row{display:flex;align-items:center;height:30px}
+.lab{width:170px;flex:none;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.trk{position:relative;flex:1;height:100%;border-left:1px solid var(--ln)}
+.mo{position:absolute;top:0;bottom:0;border-left:1px solid var(--ln);font-size:11px;color:var(--mut);padding-left:3px;white-space:nowrap}
+.hd{height:22px}.hd .trk{border:0}
+.bar{position:absolute;top:7px;height:16px;border-radius:3px;min-width:6px}
+.bar.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 4px,transparent 4px 8px);outline:1px dashed currentColor;outline-offset:-1px}
+.dl{position:absolute;top:3px;width:3px;height:24px;background:var(--ink);border-radius:1px}
+.td{position:absolute;top:0;bottom:0;width:2px;background:var(--today);z-index:2}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{color:var(--mut);font-weight:600}
+a{color:var(--ac)}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;max-width:100%}
+button{cursor:pointer;background:var(--sf)}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style></head><body><main>
+<h1>Suivi des bourses</h1>
+<p class="mut">Les barres vont de l’ouverture à la clôture ; le trait noir marque la date limite. Les barres hachurées sont des dates estimées, à vérifier sur le site officiel.</p>
+
+<h2>Calendrier</h2>
+<div class="box scroll"><div class="in" id="gantt"></div></div>
+<p class="mut" id="leg"></p>
+
+<h2>Liste</h2>
+<div class="box scroll"><table><thead><tr><th>Bourse</th><th>Pays</th><th>Niveau</th><th>Clôture</th><th>Statut</th><th>Vérifié</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 id="ft">Ajouter une bourse</h2>
+<div class="box">
+<div class="g">
+<label>Nom<input id="nom"></label><label>Pays<input id="pays"></label>
+<label>Niveau<select id="niveau"><option>Master</option><option>Doctorat</option><option>Master / Doctorat</option><option>Stage / Mobilité</option></select></label>
+<label>Ouverture<input type="date" id="ouv"></label><label>Clôture<input type="date" id="clo"></label>
+<label>Statut<select id="statut"></select></label>
+<label>Lien<input id="lien" placeholder="https://"></label>
+<label>Notes<input id="notes"></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="ver"> Dates vérifiées</label>
+</div>
+<div class="tools"><button class="p" id="ok">Enregistrer</button><button id="rs">Annuler</button></div>
+</div>
+
+<h2>Données</h2>
+<div class="box"><p class="mut" style="margin-top:0">Les données restent dans ce navigateur. Exportez-les pour les sauvegarder, et importez ici le fichier <b>bourses.json</b> produit par le script de collecte : les nouvelles entrées arrivent « à vérifier ».</p>
+<div class="tools"><button id="ex">Exporter en JSON</button><button id="imb">Importer un JSON</button><input type="file" id="im" accept=".json,application/json" hidden></div><p class="mut" id="msg" role="status"></p></div>
+</main>
+<script>
+const KEY="bourses-v1",$=i=>document.getElementById(i),MS=864e5;
+const ST={surveiller:["À surveiller","#7C8A83"],preparation:["En préparation","#2B6CB0"],depose:["Déposé","#2F855A"],ferme:["Clos","#B83232"]};
+const seed=[
+{nom:"Fulbright (étudiants étrangers)",pays:"États-Unis",niveau:"Master / Doctorat",ouverture:"2027-03-01",cloture:"2027-05-31",statut:"surveiller",lien:"",notes:"Dates estimées, à vérifier",verifie:false},
+{nom:"Bourse du gouvernement français (Campus France)",pays:"France",niveau:"Doctorat",ouverture:"2027-01-15",cloture:"2027-03-15",statut:"surveiller",lien:"",notes:"Dates estimées, à vérifier",verifie:false},
+{nom:"Excellence Eiffel",pays:"France",niveau:"Master / Doctorat",ouverture:"2026-11-15",cloture:"2027-01-10",statut:"surveiller",lien:"",notes:"Dates estimées, à vérifier",verifie:false},
+{nom:"Türkiye Bursları",pays:"Turquie",niveau:"Master / Doctorat",ouverture:"2027-01-10",cloture:"2027-02-20",statut:"surveiller",lien:"",notes:"Dates estimées, à vérifier",verifie:false},
+{nom:"Erasmus Mundus (selon programme)",pays:"Europe",niveau:"Master",ouverture:"2027-01-01",cloture:"2027-02-28",statut:"surveiller",lien:"",notes:"Varie selon le master choisi",verifie:false}
+].map((b,i)=>({id:"s"+i,...b}));
+let data=[],editId=null;
+try{const s=localStorage.getItem(KEY);data=s?JSON.parse(s):seed}catch(e){data=seed}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const D=s=>s?new Date(s+"T00:00:00"):null;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fr=s=>s?D(s).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"—";
+$("statut").innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+$("leg").innerHTML=Object.values(ST).map(v=>`<span style="margin-right:12px"><i class="sw" style="background:${v[1]}"></i>${v[0]}</span>`).join("");
+
+function gantt(){
+  const rows=data.filter(b=>D(b.ouverture)&&D(b.cloture)).sort((a,b)=>a.cloture.localeCompare(b.cloture));
+  const el=$("gantt");
+  if(!rows.length){el.innerHTML='<p class="mut">Aucune bourse avec dates pour l’instant.</p>';return}
+  const today=new Date();today.setHours(0,0,0,0);
+  let min=new Date(Math.min(today,...rows.map(b=>D(b.ouverture)))),max=new Date(Math.max(...rows.map(b=>D(b.cloture))));
+  min=new Date(min.getFullYear(),min.getMonth(),1);max=new Date(max.getFullYear(),max.getMonth()+1,1);
+  const span=max-min,pc=d=>(d-min)/span*100;
+  let mo="";
+  for(let m=new Date(min);m<max;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+    const n=new Date(m.getFullYear(),m.getMonth()+1,1);
+    mo+=`<div class="mo" style="left:${pc(m)}%;width:${(n-m)/span*100}%">${m.toLocaleDateString("fr-FR",{month:"short"})}${m.getMonth()==0?" "+m.getFullYear():""}</div>`;
+  }
+  const grid=mo.replace(/>[^<]*<\/div>/g,"></div>");
+  const td=today>=min&&today<max?`<div class="td" title="Aujourd’hui" style="left:${pc(today)}%"></div>`:"";
+  let h=`<div class="row hd"><div class="lab"></div><div class="trk">${mo}</div></div>`;
+  rows.forEach(b=>{
+    const o=D(b.ouverture),c=D(b.cloture),col=ST[b.statut]?.[1]||"#7C8A83";
+    h+=`<div class="row"><div class="lab" title="${esc(b.nom)}">${esc(b.nom)}</div><div class="trk">${grid}${td}
+    <div class="bar ${b.verifie?"":"est"}" style="left:${pc(o)}%;width:${Math.max(pc(c)-pc(o),.5)}%;background:${col};color:${col}" title="${esc(b.nom)} : ${fr(b.ouverture)} → ${fr(b.cloture)}"></div>
+    <div class="dl" style="left:calc(${pc(c)}% - 1px)"></div></div></div>`;
+  });
+  el.innerHTML=h;
+}
+function table(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const L=[...data].sort((a,b)=>(a.cloture||"9999").localeCompare(b.cloture||"9999"));
+  $("tb").innerHTML=L.map(b=>{
+    const c=D(b.cloture),j=c?Math.ceil((c-today)/MS):null;
+    const rest=j===null?"":j<0?" (passée)":` (J-${j})`;
+    return `<tr><td>${b.lien?`<a href="${esc(b.lien)}" target="_blank" rel="noopener">${esc(b.nom)}</a>`:esc(b.nom)}<div class="mut">${esc(b.notes)}</div></td>
+    <td>${esc(b.pays)}</td><td>${esc(b.niveau)}</td><td>${c?fr(b.cloture)+rest:"à compléter"}</td>
+    <td><select data-s="${b.id}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k==b.statut?" selected":""}>${v[0]}</option>`).join("")}</select></td>
+    <td>${b.verifie?"Oui":"Non"}</td>
+    <td><button data-e="${b.id}">Modifier</button> <button data-d="${b.id}">Supprimer</button></td></tr>`;
+  }).join("");
+}
+const render=()=>{gantt();table()};
+const F=["nom","pays","niveau","ouv","clo","statut","lien","notes"];
+function reset(){editId=null;F.forEach(f=>$(f).value="");$("niveau").selectedIndex=0;$("statut").selectedIndex=0;$("ver").checked=false;$("ft").textContent="Ajouter une bourse"}
+$("ok").onclick=()=>{
+  if(!$("nom").value.trim()){$("nom").focus();return}
+  const b={id:editId||"b"+Date.now(),nom:$("nom").value.trim(),pays:$("pays").value,niveau:$("niveau").value,ouverture:$("ouv").value,cloture:$("clo").value,statut:$("statut").value,lien:$("lien").value,notes:$("notes").value,verifie:$("ver").checked};
+  const i=data.findIndex(x=>x.id===editId);i>=0?data[i]=b:data.push(b);
+  save();reset();render();
+};
+$("rs").onclick=reset;
+$("tb").onclick=e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed){const b=data.find(x=>x.id===ed);editId=ed;
+    $("nom").value=b.nom;$("pays").value=b.pays||"";$("niveau").value=b.niveau;$("ouv").value=b.ouverture||"";$("clo").value=b.cloture||"";$("statut").value=b.statut;$("lien").value=b.lien||"";$("notes").value=b.notes||"";$("ver").checked=!!b.verifie;
+    $("ft").textContent="Modifier la bourse";$("ft").scrollIntoView()}
+  if(de&&confirmDel(de)){}
+};
+function confirmDel(id){const b=data.find(x=>x.id===id);const btn=document.querySelector(`[data-d="${id}"]`);
+  if(btn.dataset.sure){data=data.filter(x=>x.id!==id);save();render();return true}
+  btn.dataset.sure=1;btn.textContent="Confirmer ?";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent="Supprimer"}},3000);return false}
+$("tb").onchange=e=>{const id=e.target.dataset.s;if(!id)return;data.find(x=>x.id===id).statut=e.target.value;save();render()};
+$("ex").onclick=()=>{
+  const t=JSON.stringify(data,null,2);
+  const w=document.createElement("textarea");w.value=t;w.rows=8;w.style.width="100%";w.readOnly=true;
+  $("msg").textContent="Copiez ce JSON et enregistrez-le dans un fichier .json :";$("msg").after(w);w.select();
+  try{navigator.clipboard.writeText(t).then(()=>{$("msg").textContent="JSON copié dans le presse-papiers (aussi affiché ci-dessous)."})}catch(e){}
+};
+$("imb").onclick=()=>$("im").click();
+$("im").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const arr=JSON.parse(r.result);if(!Array.isArray(arr))throw 0;
+    const seen=new Set(data.flatMap(b=>[b.lien,b.nom.toLowerCase()].filter(Boolean)));let n=0;
+    arr.forEach((b,i)=>{if(!b.nom)return;if(seen.has(b.lien)||seen.has(b.nom.toLowerCase()))return;
+      data.push({id:"i"+Date.now()+i,nom:b.nom,pays:b.pays||"",niveau:b.niveau||"Master / Doctorat",ouverture:b.ouverture||"",cloture:b.cloture||"",statut:b.statut||"surveiller",lien:b.lien||"",notes:b.notes||"",verifie:false});n++});
+    save();render();$("msg").textContent=n+" nouvelle(s) entrée(s) importée(s), à vérifier.";
+  }catch(x){$("msg").textContent="Fichier JSON invalide."}};
+  r.readAsText(f);
+};
+render();
+fetch("bourses.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(arr=>{
+  if(!Array.isArray(arr))return;
+  const seen=new Set(data.flatMap(b=>[b.lien,b.nom.toLowerCase()].filter(Boolean)));let n=0;
+  arr.forEach((b,i)=>{if(!b.nom||seen.has(b.lien)||seen.has(b.nom.toLowerCase()))return;
+    data.push({id:"a"+Date.now()+i,nom:b.nom,pays:b.pays||"",niveau:b.niveau||"Master / Doctorat",ouverture:b.ouverture||"",cloture:b.cloture||"",statut:"surveiller",lien:b.lien||"",notes:b.notes||"",verifie:false});n++});
+  if(n){save();render();$("msg").textContent=n+" nouvelle(s) bourse(s) trouvée(s) par la veille, à vérifier."}
+}).catch(()=>{});
+</script></body></html>
