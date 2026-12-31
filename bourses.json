@@ -436,5 +436,25 @@
     "detecte_le": "2026-12-13",
     "vu_le": "2026-12-13",
     "statut_auto": "inconnu"
+  },
+  {
+    "id": "1e56f16d522d",
+    "type": "veille",
+    "nom": "FAO–GEF Small Grants Programme 2027: Apply for Up to $75,000 to Fund Community-Led Environmental and Sustainable Development Projects in Uganda",
+    "lien": "https://opportunitiesforyouth.org/2026/12/30/fao-gef-small-grants-programme-2027-apply-for-up-to-75000-to-fund-community-led-environmental-and-sustainable-development-projects-in-uganda/",
+    "source": "opportunitiesforyouth.org",
+    "pays": "",
+    "niveau": "Non précisé",
+    "domaine": "Agriculture / sciences de la vie",
+    "score": 1,
+    "eligibilite_maroc": "À vérifier",
+    "ouverture": "",
+    "cloture": "",
+    "verifie": false,
+    "notes": "Date limite non détectée, à compléter",
+    "extrait": "The Food and Agriculture Organization of the United Nations (FAO), in collaboration with the Global Environment Facility (GEF) and the Government of Uganda, has announced a new funding opportunity under the Eighth Operational Phase of the GEF Small Grants Programme (SGP OP8 – Tranche II). This fundi",
+    "detecte_le": "2026-12-31",
+    "vu_le": "2026-12-31",
+    "statut_auto": "inconnu"
   }
 ]
